@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Constraint Impact Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(45deg, #2c3e50, #34495e);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: flex;
+            min-height: 600px;
+        }
+
+        .input-section {
+            flex: 1;
+            padding: 30px;
+            background: #f8f9fa;
+            border-right: 1px solid #e9ecef;
+        }
+
+        .results-section {
+            flex: 1;
+            padding: 30px;
+            background: white;
+        }
+
+        .section-title {
+            font-size: 1.5em;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: #34495e;
+            margin-bottom: 8px;
+        }
+
+        .form-group select,
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e8ed;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group select:focus,
+        .form-group input:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .checkbox-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            width: auto;
+            margin: 0;
+        }
+
+        .calculate-btn {
+            width: 100%;
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+        }
+
+        .score-display {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 2.5em;
+            font-weight: bold;
+            color: white;
+            position: relative;
+        }
+
+        .score-low { background: linear-gradient(45deg, #27ae60, #2ecc71); }
+        .score-moderate { background: linear-gradient(45deg, #f39c12, #e67e22); }
+        .score-high { background: linear-gradient(45deg, #e74c3c, #c0392b); }
+        .score-critical { background: linear-gradient(45deg, #8e44ad, #9b59b6); }
+
+        .score-label {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .dimension-scores {
+            margin-bottom: 30px;
+        }
+
+        .dimension-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #ecf0f1;
+        }
+
+        .dimension-name {
+            font-weight: 600;
+            color: #34495e;
+        }
+
+        .dimension-score {
+            font-weight: bold;
+            color: #3498db;
+        }
+
+        .financial-impact {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .financial-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .financial-value {
+            font-weight: bold;
+            color: #27ae60;
+        }
+
+        .recommendations {
+            background: #e8f5e8;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #27ae60;
+        }
+
+        .recommendation-item {
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+
+            .input-section {
+                border-right: none;
+                border-bottom: 1px solid #e9ecef;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Constraint Impact Calculator</h1>
+            <p>Quantify the business impact of your operational constraints using Theory of Constraints principles</p>
+        </div>
+
+        <div class="main-content">
+            <div class="input-section">
+                <h2 class="section-title">Business Assessment</h2>
+                
+                <div class="form-group">
+                    <label for="industry">Industry Type:</label>
+                    <select id="industry">
+                        <option value="manufacturing">Manufacturing/Production</option>
+                        <option value="services">Professional Services</option>
+                        <option value="technology">Software/Technology</option>
+                        <option value="retail">Retail/E-commerce</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="revenue">Annual Revenue ($):</label>
+                    <input type="number" id="revenue" placeholder="e.g., 2500000" min="0">
+                </div>
+
+                <div class="form-group">
+                    <label for="constraintType">Primary Constraint Type:</label>
+                    <select id="constraintType">
+                        <option value="physical">Physical/Equipment</option>
+                        <option value="human">Human/Skills</option>
+                        <option value="policy">Policy/Process</option>
+                        <option value="supply">Supply/Vendor</option>
+                        <option value="demand">Demand/Market</option>
+                        <option value="cash">Cash Flow</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="onTimeRate">On-Time Delivery Rate (%):</label>
+                    <input type="number" id="onTimeRate" placeholder="e.g., 85" min="0" max="100">
+                </div>
+
+                <div class="form-group">
+                    <label for="backlog">Current Backlog:</label>
+                    <select id="backlog">
+                        <option value="none">No backlog</option>
+                        <option value="short">Less than 1 week</option>
+                        <option value="moderate">1-4 weeks</option>
+                        <option value="long">Over 4 weeks</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="qualityIssues">Orders with Quality Issues (%):</label>
+                    <input type="number" id="qualityIssues" placeholder="e.g., 8" min="0" max="100">
+                </div>
+
+                <div class="form-group">
+                    <label for="utilization">Constraint Resource Utilization (%):</label>
+                    <input type="number" id="utilization" placeholder="e.g., 92" min="0" max="100">
+                </div>
+
+                <div class="form-group">
+                    <label for="firefighting">Firefighting Frequency:</label>
+                    <select id="firefighting">
+                        <option value="daily">Daily</option>
+                        <option value="weekly">Weekly</option>
+                        <option value="monthly">Monthly</option>
+                        <option value="quarterly">Quarterly</option>
+                        <option value="rare">Rarely</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="additionalCapacity">Additional Business Capacity:</label>
+                    <select id="additionalCapacity">
+                        <option value="none">None - at 100% capacity</option>
+                        <option value="small">10-25% more</option>
+                        <option value="moderate">25-50% more</option>
+                        <option value="large">50-100% more</option>
+                        <option value="double">Could easily double</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="customerComplaints">Customer Complaint Frequency:</label>
+                    <select id="customerComplaints">
+                        <option value="daily">Daily</option>
+                        <option value="weekly">Weekly</option>
+                        <option value="monthly">Monthly</option>
+                        <option value="quarterly">Quarterly</option>
+                        <option value="rare">Rarely</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Constraint-Related Issues (check all that apply):</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="overtime" value="overtime">
+                            <label for="overtime">High overtime costs</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="expediting" value="expediting">
+                            <label for="expediting">Express shipping/expediting costs</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="turnedAway" value="turnedAway">
+                            <label for="turnedAway">Turned away business due to capacity</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="staffStress" value="staffStress">
+                            <label for="staffStress">High staff stress/turnover in constraint area</label>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="calculate-btn" onclick="calculateConstraintImpact()">
+                    Calculate Constraint Impact
+                </button>
+            </div>
+
+            <div class="results-section">
+                <h2 class="section-title">Assessment Results</h2>
+                
+                <div id="results" class="hidden">
+                    <div class="score-display">
+                        <div id="scoreCircle" class="score-circle">
+                            <span id="overallScore">0</span>
+                        </div>
+                        <div id="scoreLabel" class="score-label">Calculating...</div>
+                    </div>
+
+                    <div class="dimension-scores">
+                        <h3 style="margin-bottom: 15px; color: #2c3e50;">Dimension Breakdown:</h3>
+                        <div class="dimension-item">
+                            <span class="dimension-name">Delivery Performance (25%)</span>
+                            <span id="deliveryScore" class="dimension-score">0/100</span>
+                        </div>
+                        <div class="dimension-item">
+                            <span class="dimension-name">Financial Impact (30%)</span>
+                            <span id="financialScore" class="dimension-score">0/100</span>
+                        </div>
+                        <div class="dimension-item">
+                            <span class="dimension-name">Operational Stress (20%)</span>
+                            <span id="operationalScore" class="dimension-score">0/100</span>
+                        </div>
+                        <div class="dimension-item">
+                            <span class="dimension-name">Growth Limitation (15%)</span>
+                            <span id="growthScore" class="dimension-score">0/100</span>
+                        </div>
+                        <div class="dimension-item">
+                            <span class="dimension-name">Customer Satisfaction (10%)</span>
+                            <span id="customerScore" class="dimension-score">0/100</span>
+                        </div>
+                    </div>
+
+                    <div class="financial-impact">
+                        <h3 style="margin-bottom: 15px; color: #2c3e50;">Financial Impact Estimate:</h3>
+                        <div class="financial-item">
+                            <span>Annual Revenue Opportunity:</span>
+                            <span id="revenueOpp" class="financial-value">$0</span>
+                        </div>
+                        <div class="financial-item">
+                            <span>Annual Cost Savings:</span>
+                            <span id="costSavings" class="financial-value">$0</span>
+                        </div>
+                        <div class="financial-item">
+                            <span>Total Annual Benefit:</span>
+                            <span id="totalBenefit" class="financial-value">$0</span>
+                        </div>
+                        <div class="financial-item">
+                            <span>Estimated Investment:</span>
+                            <span id="investment" class="financial-value">$0</span>
+                        </div>
+                        <div class="financial-item">
+                            <span>Projected ROI:</span>
+                            <span id="roi" class="financial-value">0%</span>
+                        </div>
+                    </div>
+
+                    <div id="recommendations" class="recommendations">
+                        <h3 style="margin-bottom: 15px; color: #2c3e50;">Recommendations:</h3>
+                        <div id="recommendationsList"></div>
+                    </div>
+                </div>
+
+                <div id="placeholder" style="text-align: center; color: #7f8c8d; padding: 50px;">
+                    <h3>Enter your business information on the left to see your constraint impact assessment</h3>
+                    <p style="margin-top: 15px;">The calculator will analyze your constraint across five key dimensions and provide actionable recommendations.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function calculateConstraintImpact() {
+            // Get input values
+            const industry = document.getElementById('industry').value;
+            const revenue = parseFloat(document.getElementById('revenue').value) || 0;
+            const constraintType = document.getElementById('constraintType').value;
+            const onTimeRate = parseFloat(document.getElementById('onTimeRate').value) || 95;
+            const backlog = document.getElementById('backlog').value;
+            const qualityIssues = parseFloat(document.getElementById('qualityIssues').value) || 0;
+            const utilization = parseFloat(document.getElementById('utilization').value) || 50;
+            const firefighting = document.getElementById('firefighting').value;
+            const additionalCapacity = document.getElementById('additionalCapacity').value;
+            const customerComplaints = document.getElementById('customerComplaints').value;
+
+            // Get checkbox values
+            const overtime = document.getElementById('overtime').checked;
+            const expediting = document.getElementById('expediting').checked;
+            const turnedAway = document.getElementById('turnedAway').checked;
+            const staffStress = document.getElementById('staffStress').checked;
+
+            // Validate required fields
+            if (revenue === 0) {
+                alert('Please enter your annual revenue to continue.');
+                return;
+            }
+
+            // Calculate dimension scores
+            const deliveryScore = calculateDeliveryPerformance(onTimeRate, backlog, qualityIssues);
+            const financialScore = calculateFinancialImpact(revenue, overtime, expediting, turnedAway);
+            const operationalScore = calculateOperationalStress(firefighting, utilization, staffStress);
+            const growthScore = calculateGrowthLimitation(utilization, additionalCapacity, turnedAway);
+            const customerScore = calculateCustomerSatisfaction(customerComplaints);
+
+            // Apply industry adjustments
+            const adjustedWeights = getIndustryWeights(industry);
+            
+            // Calculate weighted average
+            const baseScore = (
+                deliveryScore * adjustedWeights.delivery +
+                financialScore * adjustedWeights.financial +
+                operationalScore * adjustedWeights.operational +
+                growthScore * adjustedWeights.growth +
+                customerScore * adjustedWeights.customer
+            );
+
+            // Apply constraint type modifier
+            const constraintMultiplier = getConstraintTypeMultiplier(constraintType);
+            const typeModifiedScore = baseScore * constraintMultiplier;
+
+            // Apply revenue size adjustment
+            const revenueMultiplier = getRevenueSizeMultiplier(revenue);
+            const finalScore = Math.min(typeModifiedScore * revenueMultiplier, 100);
+
+            // Calculate financial impact
+            const financialImpact = calculateFinancialBenefit(finalScore, revenue);
+
+            // Display results
+            displayResults(finalScore, deliveryScore, financialScore, operationalScore, growthScore, customerScore, financialImpact);
+        }
+
+        function calculateDeliveryPerformance(onTimeRate, backlog, qualityIssues) {
+            let baseScore = 100 - onTimeRate;
+            
+            // Apply backlog multiplier
+            const backlogMultipliers = {
+                'none': 1.0,
+                'short': 1.1,
+                'moderate': 1.3,
+                'long': 1.5
+            };
+            
+            // Apply quality multiplier
+            let qualityMultiplier = 1.0;
+            if (qualityIssues >= 15) qualityMultiplier = 1.4;
+            else if (qualityIssues >= 5) qualityMultiplier = 1.25;
+            else if (qualityIssues > 0) qualityMultiplier = 1.1;
+
+            return Math.min(baseScore * backlogMultipliers[backlog] * qualityMultiplier, 100);
+        }
+
+        function calculateFinancialImpact(revenue, overtime, expediting, turnedAway) {
+            // Estimate lost sales percentage based on delivery issues
+            let lostSalesPercent = 0;
+            if (turnedAway) lostSalesPercent += 5;
+            
+            let revenueImpactScore = lostSalesPercent * 5; // Scale to 0-100
+            
+            // Calculate cost impact
+            let costImpactScore = 0;
+            if (overtime) costImpactScore += 20;
+            if (expediting) costImpactScore += 25;
+            if (turnedAway) costImpactScore += 15;
+
+            return Math.min((revenueImpactScore * 0.6) + (costImpactScore * 0.4), 100);
+        }
+
+        function calculateOperationalStress(firefighting, utilization, staffStress) {
+            // Firefighting frequency score
+            const firefightingScores = {
+                'daily': 90,
+                'weekly': 70,
+                'monthly': 50,
+                'quarterly': 30,
+                'rare': 10
+            };
+
+            // Utilization score
+            let utilizationScore = 0;
+            if (utilization > 95) utilizationScore = 90;
+            else if (utilization > 85) utilizationScore = 70;
+            else if (utilization > 70) utilizationScore = 50;
+            else if (utilization > 50) utilizationScore = 30;
+            else utilizationScore = 10;
+
+            // Staff stress component
+            const stressScore = staffStress ? 20 : 0;
+
+            return (firefightingScores[firefighting] * 0.5) + (utilizationScore * 0.3) + (stressScore * 0.2);
+        }
+
+        function calculateGrowthLimitation(utilization, additionalCapacity, turnedAway) {
+            // Capacity utilization score
+            let capacityScore = 0;
+            if (utilization > 95) capacityScore = 90;
+            else if (utilization > 85) capacityScore = 70;
+            else if (utilization > 70) capacityScore = 50;
+            else if (utilization > 50) capacityScore = 30;
+            else capacityScore = 10;
+
+            // Additional capacity score
+            const capacityScores = {
+                'none': 20,
+                'small': 15,
+                'moderate': 10,
+                'large': 5,
+                'double': 0
+            };
+
+            // Business turned away
+            const turnedAwayScore = turnedAway ? 20 : 0;
+
+            return capacityScore + capacityScores[additionalCapacity] + turnedAwayScore;
+        }
+
+        function calculateCustomerSatisfaction(customerComplaints) {
+            const complaintScores = {
+                'daily': 90,
+                'weekly': 70,
+                'monthly': 50,
+                'quarterly': 30,
+                'rare': 10
+            };
+
+            return complaintScores[customerComplaints];
+        }
+
+        function getIndustryWeights(industry) {
+            const baseWeights = {
+                delivery: 0.25,
+                financial: 0.30,
+                operational: 0.20,
+                growth: 0.15,
+                customer: 0.10
+            };
+
+            switch (industry) {
+                case 'manufacturing':
+                    return {
+                        delivery: 0.30,
+                        financial: 0.20,
+                        operational: 0.25,
+                        growth: 0.15,
+                        customer: 0.10
+                    };
+                case 'services':
+                    return {
+                        delivery: 0.25,
+                        financial: 0.30,
+                        operational: 0.10,
+                        growth: 0.20,
+                        customer: 0.15
+                    };
+                case 'technology':
+                    return {
+                        delivery: 0.10,
+                        financial: 0.35,
+                        operational: 0.20,
+                        growth: 0.25,
+                        customer: 0.10
+                    };
+                case 'retail':
+                    return {
+                        delivery: 0.30,
+                        financial: 0.30,
+                        operational: 0.05,
+                        growth: 0.15,
+                        customer: 0.20
+                    };
+                default:
+                    return baseWeights;
+            }
+        }
+
+        function getConstraintTypeMultiplier(constraintType) {
+            const multipliers = {
+                'physical': 1.2,
+                'human': 1.3,
+                'policy': 0.9,
+                'supply': 1.1,
+                'demand': 0.8,
+                'cash': 1.4
+            };
+            return multipliers[constraintType] || 1.0;
+        }
+
+        function getRevenueSizeMultiplier(revenue) {
+            if (revenue < 1000000) return 1.1;
+            if (revenue < 5000000) return 1.0;
+            if (revenue < 25000000) return 0.95;
+            return 0.9;
+        }
+
+        function calculateFinancialBenefit(constraintScore, revenue) {
+            let improvementPotential = 0;
+            let costSavingsPotential = 0;
+
+            if (constraintScore >= 75) {
+                improvementPotential = 0.15;
+                costSavingsPotential = 0.08;
+            } else if (constraintScore >= 50) {
+                improvementPotential = 0.10;
+                costSavingsPotential = 0.05;
+            } else if (constraintScore >= 25) {
+                improvementPotential = 0.05;
+                costSavingsPotential = 0.03;
+            } else {
+                improvementPotential = 0.02;
+                costSavingsPotential = 0.01;
+            }
+
+            const revenueOpportunity = revenue * improvementPotential;
+            const costSavings = revenue * costSavingsPotential;
+            const totalBenefit = revenueOpportunity + costSavings;
+            const investment = totalBenefit * 0.20;
+            const roi = investment > 0 ? ((totalBenefit - investment) / investment * 100) : 0;
+
+            return {
+                revenueOpportunity,
+                costSavings,
+                totalBenefit,
+                investment,
+                roi
+            };
+        }
+
+        function displayResults(finalScore, deliveryScore, financialScore, operationalScore, growthScore, customerScore, financialImpact) {
+            // Show results section
+            document.getElementById('placeholder').classList.add('hidden');
+            document.getElementById('results').classList.remove('hidden');
+
+            // Update overall score
+            document.getElementById('overallScore').textContent = Math.round(finalScore);
+            
+            // Update score circle class and label
+            const scoreCircle = document.getElementById('scoreCircle');
+            const scoreLabel = document.getElementById('scoreLabel');
+            
+            scoreCircle.className = 'score-circle';
+            if (finalScore < 25) {
+                scoreCircle.classList.add('score-low');
+                scoreLabel.textContent = 'LOW IMPACT CONSTRAINT';
+            } else if (finalScore < 50) {
+                scoreCircle.classList.add('score-moderate');
+                scoreLabel.textContent = 'MODERATE IMPACT CONSTRAINT';
+            } else if (finalScore < 75) {
+                scoreCircle.classList.add('score-high');
+                scoreLabel.textContent = 'HIGH IMPACT CONSTRAINT';
+            } else {
+                scoreCircle.classList.add('score-critical');
+                scoreLabel.textContent = 'CRITICAL IMPACT CONSTRAINT';
+            }
+
+            // Update dimension scores
+            document.getElementById('deliveryScore').textContent = `${Math.round(deliveryScore)}/100`;
+            document.getElementById('financialScore').textContent = `${Math.round(financialScore)}/100`;
+            document.getElementById('operationalScore').textContent = `${Math.round(operationalScore)}/100`;
+            document.getElementById('growthScore').textContent = `${Math.round(growthScore)}/100`;
+            document.getElementById('customerScore').textContent = `${Math.round(customerScore)}/100`;
+
+            // Update financial impact
+            document.getElementById('revenueOpp').textContent = `$${financialImpact.revenueOpportunity.toLocaleString()}`;
+            document.getElementById('costSavings').textContent = `$${financialImpact.costSavings.toLocaleString()}`;
+            document.getElementById('totalBenefit').textContent = `$${financialImpact.totalBenefit.toLocaleString()}`;
+            document.getElementById('investment').textContent = `$${financialImpact.investment.toLocaleString()}`;
+            document.getElementById('roi').textContent = `${Math.round(financialImpact.roi)}%`;
+
+            // Update recommendations
+            updateRecommendations(finalScore);
+        }
+
+        function updateRecommendations(score) {
+            const recommendationsList = document.getElementById('recommendationsList');
+            let recommendations = [];
+
+            if (score >= 75) {
+                recommendations = [
+                    "🚨 IMMEDIATE ACTION REQUIRED: Address within 30 days",
+                    "📊 Conduct detailed constraint analysis and root cause investigation",
+                    "💰 Allocate emergency resources to resolve the bottleneck",
+                    "👥 Form cross-functional team focused solely on this constraint",
+                    "📈 Implement daily monitoring and progress tracking"
+                ];
+            } else if (score >= 50) {
+                recommendations = [
+                    "⚠️ HIGH PRIORITY: Address within 1-3 months",
+                    "🔍 Perform detailed constraint analysis using Theory of Constraints",
+                    "⚡ Focus on quick wins to exploit current constraint capacity",
+                    "🔄 Subordinate other processes to support the constraint",
+                    "📊 Establish metrics to track constraint performance"
+                ];
+            } else if (score >= 25) {
+                recommendations = [
+                    "📋 MODERATE PRIORITY: Address within 3-6 months",
+                    "📈 Implement process improvements to optimize constraint",
+                    "🎯 Focus on prevention rather than emergency fixes",
+                    "📚 Train team on constraint management principles",
+                    "🔄 Review and optimize supporting processes"
+                ];
+            } else {
+                recommendations = [
+                    "✅ LOW IMPACT: Monitor and address when convenient",
+                    "🎯 Focus on maintaining current performance levels",
+                    "📊 Establish baseline metrics for future comparison",
+                    "🔍 Look for early warning signs of constraint development",
+                    "💡 Consider constraint as secondary priority for improvement"
+                ];
+            }
+
+            recommendationsList.innerHTML = recommendations.map(rec => 
+                `<div class="recommendation-item">${rec}</div>`
+            ).join('');
+        }
+    </script>
+</body>
+</html>
+
+"Add constraint calculator"
